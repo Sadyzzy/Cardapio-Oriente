@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio – Arena Oriente</title>
+<style>
+:root{--fundo:#120e0d;--card:#1c1614;--texto:#f3ede4;--cinza:#a89d92;--vermelho:#ec4a52;--linha:#33292a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+header{text-align:center;padding:26px 16px 30px;background:#0a0707;border-bottom:4px solid var(--vermelho)}
+.sol{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;background:var(--vermelho)}
+.sol svg{display:block}
+h1{margin:0;font:800 30px/1 Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.04em}
+h1 span{color:var(--vermelho)}
+header p{margin:8px 0 0;color:var(--cinza);font-size:14px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--fundo);border-bottom:1px solid var(--linha)}
+nav a{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--linha);background:var(--card);color:var(--texto);font-weight:600;font-size:14px;text-decoration:none}
+main{max-width:640px;margin:0 auto;padding:4px 14px 30px;min-height:50vh}
+section{padding-top:22px}
+h2{display:inline-block;margin:0;padding-bottom:6px;border-bottom:3px solid var(--vermelho);font:800 26px/1.1 Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.03em;color:var(--vermelho)}
+ul{list-style:none;margin:10px 0 0;padding:0;background:var(--card);border:1px solid var(--linha);border-radius:10px}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 14px;border-top:1px solid var(--linha);font-weight:600}
+li:first-child{border-top:0}
+li small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--cinza)}
+li b{flex:none;color:var(--vermelho);white-space:nowrap;text-align:right}
+li s{display:block;color:var(--cinza);font-weight:400;font-size:13px}
+.selo{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--vermelho);color:#fff;font-size:11px;font-weight:800;text-transform:uppercase;vertical-align:middle}
+.extra{margin-top:10px;padding:10px 14px;border:1.5px dashed var(--vermelho);border-radius:10px;font-size:14px}
+.msg{padding:40px 10px;text-align:center;color:var(--cinza)}
+footer{padding:0 16px 28px;text-align:center;color:var(--cinza);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="sol"><svg viewBox="0 0 92 92" width="92" height="92" aria-hidden="true"><g fill="#17110f"><rect x="14" y="26" width="64" height="8" rx="2"/><rect x="22" y="40" width="48" height="5"/><rect x="26" y="34" width="9" height="58"/><rect x="57" y="34" width="9" height="58"/></g></svg></div>
+  <h1>ARENA <span>ORIENTE</span></h1>
+  <p>Cardápio · peça no balcão</p>
+</header>
+<nav id="nav"></nav>
+<main id="menu"><p class="msg">Carregando cardápio...</p></main>
+<footer><b>@arenaoriente</b><br>Beba com moderação. Proibido para menores de 18 anos.</footer>
+
+<script src="config.js"></script>
+<script>
+// Cópia de segurança: aparece se o banco estiver fora do ar (a mais recente é gerada junto com o schema.sql).
+var BACKUP = [{"ordem": 10, "categoria": "Cardápio", "nome": "Pão na chapa", "descricao": null, "preco": 6.0}, {"ordem": 20, "categoria": "Cardápio", "nome": "Pão na chapa com requeijão", "descricao": null, "preco": 8.0}, {"ordem": 30, "categoria": "Cardápio", "nome": "Pão com ovo", "descricao": null, "preco": 12.9}, {"ordem": 40, "categoria": "Cardápio", "nome": "Misto quente", "descricao": null, "preco": 14.0}, {"ordem": 50, "categoria": "Cardápio", "nome": "Lanche natural", "descricao": null, "preco": 12.0}, {"ordem": 60, "categoria": "Cardápio", "nome": "Queijo quente", "descricao": null, "preco": 16.0}, {"ordem": 70, "categoria": "Lanches", "nome": "Pão com linguiça", "descricao": null, "preco": 18.0}, {"ordem": 80, "categoria": "Lanches", "nome": "X-Burger", "descricao": null, "preco": 29.9}, {"ordem": 90, "categoria": "Lanches", "nome": "X-Salada", "descricao": null, "preco": 32.9}, {"ordem": 100, "categoria": "Lanches", "nome": "Chicken Burger", "descricao": null, "preco": 32.9}, {"ordem": 110, "categoria": "Lanches", "nome": "X-Peto", "descricao": null, "preco": 39.9}, {"ordem": 120, "categoria": "Lanches", "nome": "Adicionais: Bacon R$ 2,00 | Ovo R$ 4,00", "descricao": null, "preco": null}, {"ordem": 130, "categoria": "Caldinhos", "nome": "Caldo verde", "descricao": null, "preco": 19.9}, {"ordem": 140, "categoria": "Caldinhos", "nome": "Caldo de feijão", "descricao": null, "preco": 19.9}, {"ordem": 150, "categoria": "Caldinhos", "nome": "Quererinha", "descricao": null, "preco": 19.9}, {"ordem": 160, "categoria": "Caldinhos", "nome": "Caldo de costela", "descricao": null, "preco": 19.9}, {"ordem": 170, "categoria": "Açaí da Arena", "nome": "Açaí da Arena", "descricao": "Copo 500 ml", "preco": 21.9}, {"ordem": 180, "categoria": "Açaí da Arena", "nome": "Adicionais R$ 3,00: Granola | Leite em pó | Paçoca | Leite condensado | Confete", "descricao": null, "preco": null}, {"ordem": 190, "categoria": "Petiscos", "nome": "Torresmo grande", "descricao": null, "preco": 69.9}, {"ordem": 200, "categoria": "Petiscos", "nome": "Torresmo pequeno", "descricao": null, "preco": 39.9}, {"ordem": 210, "categoria": "Petiscos", "nome": "Bolinho de gorgonzola", "descricao": null, "preco": 36.9}, {"ordem": 220, "categoria": "Petiscos", "nome": "Bolinho de fraldinha", "descricao": "8 unidades", "preco": 36.9}, {"ordem": 230, "categoria": "Petiscos", "nome": "Porção de pastel", "descricao": "10 unidades", "preco": 26.9}, {"ordem": 240, "categoria": "Petiscos", "nome": "Porção de batata com queijo", "descricao": null, "preco": 35.0}, {"ordem": 250, "categoria": "Petiscos", "nome": "Porção de contra-filé", "descricao": null, "preco": 55.9}, {"ordem": 260, "categoria": "Petiscos", "nome": "Porção de frango crocante", "descricao": null, "preco": 55.9}, {"ordem": 270, "categoria": "Petiscos", "nome": "Porção de tilápia", "descricao": null, "preco": 69.9}, {"ordem": 280, "categoria": "Petiscos", "nome": "Gyosa", "descricao": "10 unidades", "preco": 32.5}, {"ordem": 290, "categoria": "Petiscos", "nome": "Mandioca frita", "descricao": null, "preco": 27.9}, {"ordem": 300, "categoria": "Petiscos", "nome": "Porção de mini salgados", "descricao": "Bolinha de queijo e coxinha, 10 unidades", "preco": 12.9}, {"ordem": 310, "categoria": "Drinks", "nome": "Mojito Tradicional", "descricao": "Rum branco, limão, hortelã, açúcar, água com gás", "preco": 29.9}, {"ordem": 320, "categoria": "Drinks", "nome": "Manga Sunset", "descricao": "Vodka, manga, maracujá, limão, grenadine", "preco": 29.9}, {"ordem": 330, "categoria": "Drinks", "nome": "Sex on the Beach", "descricao": "Vodka, licor de pêssego, suco de laranja, grenadine", "preco": 29.9}, {"ordem": 340, "categoria": "Drinks", "nome": "Brisa do Oriente", "descricao": "Cachaça, água de coco, suco de abacaxi, limão, charope de erva-cidreira, hortelã, água com gás", "preco": 29.9}, {"ordem": 350, "categoria": "Drinks", "nome": "Caipirinha de cachaça ou saquê", "descricao": "Cachaça (ou saquê), limão, açúcar, gelo", "preco": 25.0}, {"ordem": 360, "categoria": "Drinks", "nome": "Gin Tropical, melancia ou tônica", "descricao": "Gin, água tônica, melancia ou fruta, limão, gelo", "preco": 29.9}, {"ordem": 370, "categoria": "Drinks", "nome": "Baldinho Império Lager 600 ml (3 cervejas)", "descricao": null, "preco": 35.1}];
+
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+function rs(v){return "R$ "+Number(v).toFixed(2).replace(".",",")}
+function emPromo(i){var n=Date.now();return i.promo_preco!=null&&(!i.promo_inicio||new Date(i.promo_inicio)<=n)&&(!i.promo_fim||new Date(i.promo_fim)>=n)}
+
+function desenhar(itens){
+  var cats=[],por={};
+  itens.forEach(function(i){if(!por[i.categoria]){por[i.categoria]=[];cats.push(i.categoria)}por[i.categoria].push(i)});
+  document.getElementById("nav").innerHTML=cats.map(function(c,k){return '<a href="#c'+k+'">'+esc(c)+'</a>'}).join("");
+  document.getElementById("menu").innerHTML=cats.map(function(c,k){
+    var lis="",notas="";
+    por[c].forEach(function(i){
+      if(i.preco==null){notas+='<div class="extra">'+esc(i.nome)+'</div>';return}
+      var p=emPromo(i);
+      lis+='<li><span>'+esc(i.nome)+(p&&i.promo_selo?'<span class="selo">'+esc(i.promo_selo)+'</span>':'')
+        +(i.descricao?'<small>'+esc(i.descricao)+'</small>':'')+'</span><b>'
+        +(p?'<s>'+rs(i.preco)+'</s>'+rs(i.promo_preco):rs(i.preco))+'</b></li>';
+    });
+    return '<section id="c'+k+'"><h2>'+esc(c)+'</h2><ul>'+lis+'</ul>'+notas+'</section>';
+  }).join("");
+}
+
+var limite=new Promise(function(_,no){setTimeout(no,6000)});
+var busca=fetch(SUPABASE_URL+"/rest/v1/items?select=*&order=ordem",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY}})
+  .then(function(r){return r.ok?r.json():Promise.reject()});
+Promise.race([busca,limite]).then(function(d){desenhar(d.length?d:BACKUP)}).catch(function(){desenhar(BACKUP)});
+</script>
+</body>
+</html>

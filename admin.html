@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel – Arena Oriente</title>
+<style>
+:root{--fundo:#120e0d;--card:#1c1614;--texto:#f3ede4;--cinza:#a89d92;--vermelho:#ec4a52;--linha:#33292a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.4 system-ui,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{color:var(--vermelho);margin:26px 0 8px;font-size:20px}
+input{width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid var(--linha);background:#0a0707;color:var(--texto);font:inherit}
+input[type=checkbox]{width:auto;margin-right:6px}
+button{padding:10px 14px;border-radius:8px;border:0;background:var(--vermelho);color:#fff;font:600 15px inherit;font-family:inherit;cursor:pointer}
+button.sec{background:var(--card);border:1px solid var(--linha);color:var(--texto)}
+.item{background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:12px;margin-bottom:10px}
+.lin{display:flex;gap:8px;align-items:center}.lin>*{flex:1}.lin .p{flex:0 0 110px}
+label{font-size:13px;color:var(--cinza);display:block;margin-top:6px}
+summary{cursor:pointer;color:var(--vermelho);margin:8px 0;font-weight:600}
+.st{font-size:13px;margin-left:8px;color:var(--cinza)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.erro{color:#ff8a8a;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<div id="login">
+  <h1>Painel do cardápio</h1>
+  <p style="color:var(--cinza)">Acesso restrito.</p>
+  <input id="em" type="email" placeholder="E-mail" autocomplete="username">
+  <input id="se" type="password" placeholder="Senha" autocomplete="current-password">
+  <p class="erro" id="erro"></p>
+  <button id="entrar">Entrar</button>
+</div>
+<div id="painel" hidden>
+  <div class="top"><h1>Cardápio</h1><button class="sec" id="sair">Sair</button></div>
+  <p style="color:var(--cinza);margin:0">Altere e toque em Salvar em cada item. Mudou no ar na hora.</p>
+  <div id="lista"></div>
+  <button class="sec" id="novacat">+ Nova categoria</button>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+var $=function(i){return document.getElementById(i)};
+var itens=[];
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+function dtLocal(v){if(!v)return"";var d=new Date(v);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function num(v){v=String(v).replace(",",".").trim();return v===""?null:Number(v)}
+function dtIso(v){return v?new Date(v).toISOString():null}
+
+async function entrar(){
+  $("erro").textContent="";
+  var r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("se").value});
+  if(r.error){$("erro").textContent="E-mail ou senha incorretos.";return}
+  abrir();
+}
+async function abrir(){
+  var s=await sb.auth.getSession();
+  if(!s.data.session){$("login").hidden=false;$("painel").hidden=true;return}
+  $("login").hidden=true;$("painel").hidden=false;carregar();
+}
+async function carregar(){
+  var r=await sb.from("items").select("*").order("ordem");
+  if(r.error){$("lista").innerHTML='<p class="erro">Não foi possível carregar.</p>';return}
+  itens=r.data;
+  var cats=[];itens.forEach(function(i){if(cats.indexOf(i.categoria)<0)cats.push(i.categoria)});
+  $("lista").innerHTML=cats.map(function(c){
+    return '<h2>'+esc(c)+'</h2>'+itens.filter(function(i){return i.categoria===c}).map(linha).join("")
+      +'<button class="sec" data-a="novo" data-c="'+esc(c)+'">+ Novo item em '+esc(c)+'</button>';
+  }).join("");
+}
+function linha(i){
+  return '<div class="item" data-id="'+i.id+'">'
+  +'<input class="nome" value="'+esc(i.nome)+'" placeholder="Nome">'
+  +'<input class="desc" value="'+esc(i.descricao)+'" placeholder="Descrição (opcional)">'
+  +'<div class="lin"><input class="preco p" inputmode="decimal" value="'+(i.preco==null?"":i.preco)+'" placeholder="Preço">'
+  +'<label><input class="ativo" type="checkbox"'+(i.ativo?" checked":"")+'>Visível no cardápio</label></div>'
+  +'<details><summary>Promoção</summary>'
+  +'<label>Preço promocional (vazio = sem promoção)</label><input class="pp" inputmode="decimal" value="'+(i.promo_preco==null?"":i.promo_preco)+'">'
+  +'<label>Selo (ex.: Promo, Happy hour)</label><input class="selo" value="'+esc(i.promo_selo)+'">'
+  +'<label>Começa em (opcional)</label><input class="pi" type="datetime-local" value="'+dtLocal(i.promo_inicio)+'">'
+  +'<label>Termina em (opcional)</label><input class="pf" type="datetime-local" value="'+dtLocal(i.promo_fim)+'">'
+  +'</details>'
+  +'<button data-a="salvar">Salvar</button> <button class="sec" data-a="apagar">Apagar</button><span class="st"></span></div>';
+}
+$("lista").addEventListener("click",async function(e){
+  var a=e.target.dataset.a;if(!a)return;
+  if(a==="novo"){
+    var nome=prompt("Nome do novo item:");if(!nome)return;
+    var pr=num(prompt("Preço (ex.: 29,90):")||"");
+    var cat=e.target.dataset.c;
+    var r=await sb.from("items").insert({categoria:cat,nome:nome,preco:pr,ordem:Math.max.apply(null,itens.map(function(i){return i.ordem}).concat([0]))+10});
+    if(r.error)alert("Erro ao criar.");carregar();return;
+  }
+  var box=e.target.closest(".item"),id=box.dataset.id,st=box.querySelector(".st"),q=function(s){return box.querySelector(s)};
+  if(a==="apagar"){
+    if(!confirm("Apagar este item? Para só esconder, desmarque 'Visível'."))return;
+    var d=await sb.from("items").delete().eq("id",id);
+    if(d.error)alert("Erro ao apagar.");carregar();return;
+  }
+  var u=await sb.from("items").update({nome:q(".nome").value.trim(),descricao:q(".desc").value.trim()||null,
+    preco:num(q(".preco").value),ativo:q(".ativo").checked,promo_preco:num(q(".pp").value),
+    promo_selo:q(".selo").value.trim()||null,promo_inicio:dtIso(q(".pi").value),promo_fim:dtIso(q(".pf").value)}).eq("id",id);
+  st.textContent=u.error?"Erro ao salvar":"Salvo ✓";
+});
+$("novacat").onclick=async function(){
+  var c=prompt("Nome da nova categoria:");if(!c)return;
+  var n=prompt("Nome do primeiro item:");if(!n)return;
+  var pr=num(prompt("Preço (ex.: 29,90):")||"");
+  await sb.from("items").insert({categoria:c,nome:n,preco:pr,ordem:Math.max.apply(null,itens.map(function(i){return i.ordem}).concat([0]))+10});
+  carregar();
+};
+$("entrar").onclick=entrar;
+$("se").addEventListener("keydown",function(e){if(e.key==="Enter")entrar()});
+$("sair").onclick=async function(){await sb.auth.signOut();abrir()};
+abrir();
+</script>
+</body>
+</html>
