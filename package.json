@@ -1,0 +1,7 @@
+{
+  "name": "cardapio-oriente",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/gerar-config.js"
+  }
+}
