@@ -19,14 +19,16 @@ function falha(msg) {
   process.exit(1);
 }
 
-const url = (process.env.SUPABASE_URL || "").trim();
-const key = (process.env.SUPABASE_ANON_KEY || "").trim();
+// Nomes próprios (evitam conflito com variáveis criadas pela integração Supabase da Vercel).
+// Se não existirem, usa os nomes antigos como alternativa.
+const url = (process.env.CARDAPIO_SUPABASE_URL || process.env.SUPABASE_URL || "").trim();
+const key = (process.env.CARDAPIO_SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || "").trim();
 
 if (!url || !key) {
-  falha("Defina SUPABASE_URL e SUPABASE_ANON_KEY (Vercel > Settings > Environment Variables).");
+  falha("Defina CARDAPIO_SUPABASE_URL e CARDAPIO_SUPABASE_KEY (Vercel > Settings > Environment Variables).");
 }
 if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)) {
-  falha("SUPABASE_URL inválida. Esperado algo como https://abcdefgh.supabase.co");
+  falha("A URL do Supabase é inválida. Esperado algo como https://abcdefgh.supabase.co");
 }
 
 // Trava de segurança: recusa chave secreta / service_role
@@ -38,13 +40,13 @@ if (key.split(".").length === 3) {
   try {
     role = JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString("utf8")).role;
   } catch (e) {
-    falha("SUPABASE_ANON_KEY não é uma chave válida.");
+    falha("A chave do Supabase não é válida.");
   }
   if (role !== "anon") {
     falha("Essa chave tem role '" + role + "' (service_role?). Use SOMENTE a chave anon. Rotacione a chave exposta no Supabase.");
   }
 } else if (!/^sb_publishable_/.test(key)) {
-  falha("SUPABASE_ANON_KEY não parece uma chave pública (anon ou sb_publishable_...).");
+  falha("A chave do Supabase não parece uma chave pública (anon ou sb_publishable_...).");
 }
 
 const saida =

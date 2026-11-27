@@ -16,8 +16,8 @@
 ## 4. Publicar (as chaves ficam na Vercel, não no GitHub)
 1. Suba o projeto no GitHub (o `.gitignore` já impede `.env` e `config.js`).
 2. Na Vercel: **Settings → Environment Variables** e crie:
-   - `SUPABASE_URL` = Project URL
-   - `SUPABASE_ANON_KEY` = chave anon / publishable
+   - `CARDAPIO_SUPABASE_URL` = Project URL
+   - `CARDAPIO_SUPABASE_KEY` = chave anon / publishable
 3. **Settings → General → Build & Development Settings**: deixe Build Command e Output Directory sem sobrescrever (o `vercel.json` já define). Faça o **Redeploy**.
    O build gera o `config.js` sozinho e **falha** se alguém colocar uma chave secreta.
 
