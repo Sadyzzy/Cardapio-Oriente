@@ -158,6 +158,7 @@ main{max-width:640px;margin:0 auto;padding:6px 14px}
     <div class="opt"><div><b>Aparece no cardápio</b><small>Desligue para esconder sem apagar</small></div><label class="sw"><input type="checkbox" id="e_ativo"><span></span></label></div>
     <div class="opt" id="e_promoopt"><div><b>Colocar em promoção</b><small>Mostra o preço antigo riscado</small></div><label class="sw"><input type="checkbox" id="e_promo"><span></span></label></div>
     <div class="pbox" id="e_pbox" hidden>
+      <p id="e_pstatus" style="margin:12px 0 0;font-size:14px;font-weight:600"></p>
       <label>Preço da promoção (R$)<input id="e_pp" inputmode="decimal" placeholder="24,90"></label>
       <label>Texto do selo (opcional)<input id="e_selo" placeholder="Ex.: Promo, Happy hour"></label>
       <label>Começa em (opcional)<input id="e_pi" type="datetime-local"></label>
@@ -196,6 +197,13 @@ function num(v){ // vazio -> null | inválido -> NaN
 }
 var tt;
 function toast(t,erro){var e=$("toast");e.textContent=t;e.className="toast"+(erro?" err":"")+" on";clearTimeout(tt);tt=setTimeout(function(){e.className="toast"},2800)}
+function estadoPromo(i){ // null | "ativa" | "agendada" | "encerrada"
+  if(i.promo_preco==null)return null;
+  var n=Date.now();
+  if(i.promo_inicio&&new Date(i.promo_inicio)>n)return "agendada";
+  if(i.promo_fim&&new Date(i.promo_fim)<n)return "encerrada";
+  return "ativa";
+}
 function achar(id){return itens.filter(function(i){return String(i.id)===String(id)})[0]}
 
 /* ---------- ordem ---------- */
@@ -276,11 +284,15 @@ function desenhar(){
   $("lista").innerHTML=h||'<p class="vazio">'+(itens.length?"Nenhum item encontrado.":"O cardápio está vazio. Toque em “+ Novo item”.")+'</p>';
 }
 function linha(i){
+  var ep=estadoPromo(i);
   var preco=i.preco==null?'<div class="pr o">Aviso</div>'
-    :'<div class="pr">'+(i.promo_preco!=null?'<s>'+rs(i.preco)+'</s>'+rs(i.promo_preco):rs(i.preco))+'</div>';
+    :'<div class="pr">'+(ep==="ativa"?'<s>'+rs(i.preco)+'</s>'+rs(i.promo_preco):rs(i.preco))+'</div>';
+  var tagP=ep==="ativa"?'<span class="tag">Promoção</span> '
+    :ep==="agendada"?'<span class="tag g">Promoção agendada</span> '
+    :ep==="encerrada"?'<span class="tag g">Promoção encerrada</span> ':'';
   return '<div class="row'+(i.ativo?"":" oculto")+'" data-a="edit" data-id="'+i.id+'">'
     +'<div class="info"><b>'+esc(i.nome)+'</b>'+(i.descricao?'<small>'+esc(i.descricao)+'</small>':'')
-    +(i.promo_preco!=null?'<span class="tag">Promoção</span> ':'')+(i.ativo?'':'<span class="tag g">Escondido</span>')+'</div>'
+    +tagP+(i.ativo?'':'<span class="tag g">Escondido</span>')+'</div>'
     +preco+'<label class="sw" title="Aparece no cardápio"><input type="checkbox" class="swi"'+(i.ativo?" checked":"")+'><span></span></label></div>';
 }
 $("lista").addEventListener("click",function(e){
@@ -324,6 +336,10 @@ function abrirEditor(id){
   $("e_pp").value=it&&it.promo_preco!=null?String(it.promo_preco).replace(".",","):"";
   $("e_selo").value=it&&it.promo_selo?it.promo_selo:"";
   $("e_pi").value=it?dtLocal(it.promo_inicio):"";$("e_pf").value=it?dtLocal(it.promo_fim):"";
+  var ep=it?estadoPromo(it):null,ps=$("e_pstatus");
+  ps.textContent=ep==="encerrada"?"Esta promoção já terminou. Mude a data final ou desligue a promoção."
+    :ep==="agendada"?"Esta promoção ainda vai começar.":ep==="ativa"?"Promoção valendo agora.":"";
+  ps.style.color=ep==="encerrada"?"#ff8a8a":"var(--ok)";
   $("e_apagar").hidden=!it;$("e_mv").hidden=!it;
   alternar();atualizarMv();
   $("ov").hidden=false;document.body.style.overflow="hidden";
@@ -399,6 +415,7 @@ $("e_cat").onchange=function(){var n=$("e_cat").value==="__nova__";$("e_catnova"
 $("e_obs").onchange=alternar;$("e_promo").onchange=alternar;
 $("e_salvar").onclick=salvar;$("e_apagar").onclick=apagar;
 $("e_up").onclick=function(){moverItem(edId,-1)};$("e_down").onclick=function(){moverItem(edId,1)};
+setInterval(function(){if(!$("painel").hidden&&$("ov").hidden)desenhar()},30000);
 abrir();
 </script>
 </body>

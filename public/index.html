@@ -29,6 +29,48 @@ li s{display:block;color:var(--cinza);font-weight:400;font-size:13px}
 .extra{margin-top:10px;padding:10px 14px;border:1.5px dashed var(--vermelho);border-radius:10px;font-size:14px}
 .msg{padding:40px 10px;text-align:center;color:var(--cinza)}
 footer{padding:0 16px 28px;text-align:center;color:var(--cinza);font-size:13px}
+
+/* ===== PROMOÇÕES: efeito "nível 20" + corte no preço + brilho contínuo ===== */
+html{scroll-padding-top:70px}
+main{overflow-x:clip}
+li s{display:table;margin-left:auto;position:relative;text-decoration:line-through}
+li.promo{position:relative;background:linear-gradient(110deg,transparent 40%,#ffffff22 50%,transparent 60%) 100% 0/250% 100% no-repeat;animation:borda 3.2s ease-in-out var(--d,0s) infinite,varre2 5s ease-in-out var(--d,0s) infinite}
+li.promo:first-child{border-radius:9px 9px 0 0}
+li.promo:last-child{border-radius:0 0 9px 9px}
+li.promo:only-child{border-radius:9px}
+li.fxon{z-index:4}
+.selo{animation:pulso 2.2s ease-in-out infinite}
+.promobanner{position:relative;overflow:hidden;display:block;margin-top:16px;padding:14px 16px;border-radius:14px;color:#fff;text-decoration:none;background:linear-gradient(120deg,#8f1a22,#ec4a52 60%,#ff7a6e);animation:desce .7s .1s both}
+.promobanner span{display:block;font:800 19px/1.2 Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.promobanner small{display:block;margin-top:2px;color:#ffe3df;font-size:13px}
+.promobanner::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-130%);animation:varre 4s ease-in-out 1s infinite}
+/* preço novo brilhando (dourado passando sobre o vermelho) */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .np{display:inline-block;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(100deg,#ec4a52 28%,#fff1cf 46%,#ffd77a 52%,#ec4a52 72%);background-size:260% 100%}
+}
+/* antes de entrar na tela: preço antigo sem corte e preço novo escondido */
+.anim li s{text-decoration:none}
+.anim li s::after{content:"";position:absolute;left:-3px;right:-3px;top:54%;height:2px;border-radius:2px;background:var(--vermelho);box-shadow:0 0 6px var(--vermelho);transform:scaleX(0);transform-origin:left}
+.anim .promo .np{opacity:0}
+/* ao entrar na tela */
+.anim .promo.vis s::after{animation:corte .55s .15s cubic-bezier(.7,0,.2,1) forwards}
+.anim .promo.vis .np{animation:pop .5s .75s cubic-bezier(.2,.9,.3,1.35) forwards,brilhoPreco 2.8s 1.4s linear infinite}
+.fx{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.fx .glow{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 82% 50%,#ffe9a8cc,#ec4a5266 38%,transparent 70%);opacity:0;animation:flash .9s .7s ease-out both}
+.fx .ring{position:absolute;right:53px;top:calc(50% - 5px);width:10px;height:10px;border:2px solid #ffd77a;border-radius:50%;opacity:0;animation:anel .8s .75s ease-out both}
+.fx .st{position:absolute;right:52px;top:calc(50% - 8px);width:16px;height:16px;background:#ffe9a8;opacity:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:estrela .95s calc(.75s + var(--t)) cubic-bezier(.1,.7,.3,1) both}
+@keyframes corte{to{transform:scaleX(1)}}
+@keyframes pop{0%{opacity:0;transform:scale(.55)}100%{opacity:1;transform:scale(1)}}
+@keyframes brilhoPreco{from{background-position:120% 0}to{background-position:-60% 0}}
+@keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes anel{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(8)}}
+@keyframes estrela{0%{opacity:1;transform:translate(0,0) scale(0)}30%{opacity:1;transform:translate(calc(var(--x)*.55),calc(var(--y)*.55)) scale(var(--s)) rotate(90deg)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(0) rotate(240deg)}}
+@keyframes desce{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes varre{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes varre2{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes borda{0%,100%{box-shadow:inset 0 0 0 1px #ec4a5240}50%{box-shadow:inset 0 0 0 1px #ec4a52,0 0 16px #ec4a5240}}
+@keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -51,20 +93,43 @@ function rs(v){return "R$ "+Number(v).toFixed(2).replace(".",",")}
 function emPromo(i){var n=Date.now();return i.promo_preco!=null&&(!i.promo_inicio||new Date(i.promo_inicio)<=n)&&(!i.promo_fim||new Date(i.promo_fim)>=n)}
 
 function desenhar(itens){
-  var cats=[],por={};
+  var cats=[],por={},n=0;
   itens.forEach(function(i){if(!por[i.categoria]){por[i.categoria]=[];cats.push(i.categoria)}por[i.categoria].push(i)});
   document.getElementById("nav").innerHTML=cats.map(function(c,k){return '<a href="#c'+k+'">'+esc(c)+'</a>'}).join("");
-  document.getElementById("menu").innerHTML=cats.map(function(c,k){
+  var secoes=cats.map(function(c,k){
     var lis="",notas="";
     por[c].forEach(function(i){
       if(i.preco==null){notas+='<div class="extra">'+esc(i.nome)+'</div>';return}
       var p=emPromo(i);
-      lis+='<li><span>'+esc(i.nome)+(p&&i.promo_selo?'<span class="selo">'+esc(i.promo_selo)+'</span>':'')
+      lis+='<li'+(p?' class="promo" style="--d:'+(n*0.8)+'s"'+(n++===0?' id="promo1"':''):'')+'><span>'+esc(i.nome)+(p&&i.promo_selo?'<span class="selo">'+esc(i.promo_selo)+'</span>':'')
         +(i.descricao?'<small>'+esc(i.descricao)+'</small>':'')+'</span><b>'
-        +(p?'<s>'+rs(i.preco)+'</s>'+rs(i.promo_preco):rs(i.preco))+'</b></li>';
+        +(p?'<s>'+rs(i.preco)+'</s><span class="np">'+rs(i.promo_preco)+'</span>':rs(i.preco))+'</b></li>';
     });
     return '<section id="c'+k+'"><h2>'+esc(c)+'</h2><ul>'+lis+'</ul>'+notas+'</section>';
   }).join("");
+  document.getElementById("menu").innerHTML=(n?'<a class="promobanner" href="#promo1"><span>Promoções rolando agora</span><small>Toque para ver as ofertas</small></a>':'')+secoes;
+  iniciar(n);
+}
+
+// Animações de promoção: efeito "nível 20" ao aparecer na tela, corte no preço e brilho contínuo
+function brilhos(li){
+  var fx=document.createElement("span");fx.className="fx";
+  var h='<i class="glow"></i><i class="ring"></i>';
+  for(var k=0;k<12;k++){
+    var ang=Math.random()*6.283,d=28+Math.random()*38;
+    var x=Math.min(40,Math.round(Math.cos(ang)*d*1.5)),y=Math.round(Math.sin(ang)*d*.9);
+    h+='<i class="st" style="--x:'+x+'px;--y:'+y+'px;--s:'+(0.55+Math.random()*0.9).toFixed(2)+';--t:'+(Math.random()*0.18).toFixed(2)+'s"></i>';
+  }
+  fx.innerHTML=h;li.appendChild(fx);li.classList.add("fxon");
+  setTimeout(function(){fx.remove();li.classList.remove("fxon")},2400);
+}
+function iniciar(n){
+  if(!n||!("IntersectionObserver" in window)||(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches))return;
+  document.body.classList.add("anim");
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add("vis");brilhos(e.target);io.unobserve(e.target)}
+  })},{threshold:.6});
+  document.querySelectorAll(".promo").forEach(function(l){io.observe(l)});
 }
 
 var limite=new Promise(function(_,no){setTimeout(no,6000)});
