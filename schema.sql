@@ -21,10 +21,10 @@ alter table public.items enable row level security;
 create policy "publico le itens visiveis" on public.items for select to anon using (ativo);
 
 -- Dono (e somente esse e-mail): lê tudo, cria, altera e apaga.
-create policy "dono le" on public.items for select to authenticated using ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO');
-create policy "dono cria" on public.items for insert to authenticated with check ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO');
-create policy "dono altera" on public.items for update to authenticated using ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO') with check ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO');
-create policy "dono apaga" on public.items for delete to authenticated using ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO');
+create policy "dono le" on public.items for select to authenticated using ((auth.jwt() ->> 'email') = 'lucasferreiranana1802@gmail.com');
+create policy "dono cria" on public.items for insert to authenticated with check ((auth.jwt() ->> 'email') = 'lucasferreiranana1802@gmail.com');
+create policy "dono altera" on public.items for update to authenticated using ((auth.jwt() ->> 'email') = 'lucasferreiranana1802@gmail.com') with check ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO');
+create policy "dono apaga" on public.items for delete to authenticated using ((auth.jwt() ->> 'email') = 'lucasferreiranana1802@gmail.com');
 
 -- Cardápio atual
 insert into public.items (ordem, categoria, nome, descricao, preco) values
