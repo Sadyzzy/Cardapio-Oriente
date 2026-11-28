@@ -1,6 +1,11 @@
--- ATENÇÃO: preencha o e-mail real SOMENTE no SQL Editor do Supabase. Neste arquivo (GitHub) mantenha EMAIL_DO_DONO.
--- 1) TROQUE EMAIL_DO_DONO (nas 5 ocorrências abaixo) pelo e-mail do dono, em letras minúsculas.
+-- 1) Troque EMAIL_DO_DONO (UMA única vez, na função logo abaixo) pelo e-mail do dono.
 -- 2) Cole tudo no SQL Editor do Supabase e clique em Run.
+-- Não salve o e-mail real neste arquivo se ele for para o GitHub.
+
+create or replace function public.eh_dono() returns boolean
+language sql stable as $$
+  select lower(coalesce(auth.jwt() ->> 'email', '')) = lower('EMAIL_DO_DONO')
+$$;
 
 create table public.items (
   id bigint generated always as identity primary key,
@@ -18,16 +23,13 @@ create table public.items (
 
 alter table public.items enable row level security;
 
--- Clientes (sem login): só LEEM itens visíveis.
 create policy "publico le itens visiveis" on public.items for select to anon using (ativo);
 
--- Dono (e somente esse e-mail): lê tudo, cria, altera e apaga.
-create policy "dono le" on public.items for select to authenticated using ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO');
-create policy "dono cria" on public.items for insert to authenticated with check ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO');
-create policy "dono altera" on public.items for update to authenticated using ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO') with check ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO');
-create policy "dono apaga" on public.items for delete to authenticated using ((auth.jwt() ->> 'email') = 'EMAIL_DO_DONO');
+create policy "dono le" on public.items for select to authenticated using (public.eh_dono());
+create policy "dono cria" on public.items for insert to authenticated with check (public.eh_dono());
+create policy "dono altera" on public.items for update to authenticated using (public.eh_dono()) with check (public.eh_dono());
+create policy "dono apaga" on public.items for delete to authenticated using (public.eh_dono());
 
--- Cardápio atual
 insert into public.items (ordem, categoria, nome, descricao, preco) values
 (10,'Cardápio','Pão na chapa',null,6.00),
 (20,'Cardápio','Pão na chapa com requeijão',null,8.00),
