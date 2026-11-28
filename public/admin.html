@@ -90,6 +90,28 @@ main{max-width:640px;margin:0 auto;padding:6px 14px}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-90px);z-index:30;max-width:90%;padding:12px 18px;border-radius:12px;background:var(--ok);color:#06150e;font-weight:700;transition:.25s}
 .toast.err{background:#ff8a8a;color:#2a0707}
 .toast.on{transform:translate(-50%,0)}
+
+/* COMPUTADOR (telas largas): só o painel muda, o celular continua igual */
+@media (min-width:900px){
+  .topo{display:flex;align-items:center;gap:14px;padding-left:max(24px,calc((100vw - 1100px)/2));padding-right:max(24px,calc((100vw - 1100px)/2))}
+  .topo .l1{display:contents}
+  .topo h1{flex:1;font-size:22px}
+  .busca{order:1;width:340px;margin:0}
+  .topo a,.topo button{order:2}
+  .topo a:hover,.topo button:hover{border-color:var(--red)}
+  main{max-width:1100px;padding:8px 24px 30px}
+  #lista{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+  .vazio{grid-column:1/-1}
+  .row:hover{background:var(--card2)}
+  .fab{left:auto;right:32px;transform:none}
+  .fab:hover{filter:brightness(1.1)}
+  #ov{align-items:center}
+  .sheet{max-width:620px;max-height:90vh;border-radius:22px;padding:24px 26px}
+  .foot{flex-direction:row-reverse}
+  .foot .btn{flex:1}
+  .foot .perigo{flex:0 0 auto}
+  .toast{top:20px}
+}
 </style>
 </head>
 <body>
@@ -247,9 +269,9 @@ function desenhar(){
       return i.categoria===c&&(!f||(i.nome+" "+(i.descricao||"")+" "+c).toLowerCase().indexOf(f)>=0);
     });
     if(!grupo.length)return;
-    h+='<div class="cat"><h2>'+esc(c)+'</h2>'
+    h+='<section class="bloco"><div class="cat"><h2>'+esc(c)+'</h2>'
       +(f?'':'<button data-a="catup" data-c="'+esc(c)+'" aria-label="Subir categoria"'+(k===0?" disabled":"")+'>↑</button><button data-a="catdown" data-c="'+esc(c)+'" aria-label="Descer categoria"'+(k===cats.length-1?" disabled":"")+'>↓</button>')
-      +'</div><div class="lista">'+grupo.map(linha).join("")+'</div>';
+      +'</div><div class="lista">'+grupo.map(linha).join("")+'</div></section>';
   });
   $("lista").innerHTML=h||'<p class="vazio">'+(itens.length?"Nenhum item encontrado.":"O cardápio está vazio. Toque em “+ Novo item”.")+'</p>';
 }
