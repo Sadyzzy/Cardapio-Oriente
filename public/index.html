@@ -71,6 +71,11 @@ li.fxon{z-index:4}
 @keyframes borda{0%,100%{box-shadow:inset 0 0 0 1px #ec4a5240}50%{box-shadow:inset 0 0 0 1px #ec4a52,0 0 16px #ec4a5240}}
 @keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.links{max-width:640px;margin:0 auto;padding:0 14px 22px;display:flex;flex-direction:column;gap:10px}
+.btnlink{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border-radius:12px;background:var(--vermelho);color:#fff;font-weight:700;text-decoration:none}
+.btnlink.sec{background:var(--card);border:1px solid var(--linha);color:var(--texto)}
+.btnlink:active{filter:brightness(.9)}
+.btnlink[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -81,6 +86,12 @@ li.fxon{z-index:4}
 </header>
 <nav id="nav"></nav>
 <main id="menu"><p class="msg">Carregando cardápio...</p></main>
+<!-- BOTÕES: para trocar o link ou o texto, edite o href / o texto abaixo -->
+<div class="links">
+  <a class="btnlink" id="bGoogle" href="https://g.page/r/CfMjePwctXsrEBM/review" target="_blank" rel="noopener">★ Avalie a Arena no Google</a>
+  <a class="btnlink sec" href="https://links.nextfit.bio/qtnwiAG" target="_blank" rel="noopener">Acessar o Nextfit</a>
+</div>
+
 <footer><b>@arenaoriente</b><br>Beba com moderação. Proibido para menores de 18 anos.</footer>
 
 <script src="config.js"></script>
@@ -131,6 +142,10 @@ function iniciar(n){
   })},{threshold:.6});
   document.querySelectorAll(".promo").forEach(function(l){io.observe(l)});
 }
+
+// Esconde o botão do Google enquanto o link ainda não foi colocado
+var bg=document.getElementById("bGoogle");
+if(bg.getAttribute("href").indexOf("COLE_AQUI")===0)bg.hidden=true;
 
 var limite=new Promise(function(_,no){setTimeout(no,6000)});
 var busca=fetch(SUPABASE_URL+"/rest/v1/items?select=*&order=ordem",{headers:{apikey:SUPABASE_ANON_KEY}})
